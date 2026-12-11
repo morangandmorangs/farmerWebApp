@@ -13,7 +13,7 @@ export class ApiError extends Error {
 
 const BASE = import.meta.env.VITE_API_URL ?? "/api";
 
-/** Calls localMart-BEE and unwraps its `{ success, data }` envelope. A 401 while signed in signs the farmer out. */
+/** Calls localMart-BE and unwraps its `{ success, data }` envelope. A 401 while signed in signs the farmer out. */
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, headers, ...rest } = init;
   const token = selectToken(store.getState());

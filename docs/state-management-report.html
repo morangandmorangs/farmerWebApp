@@ -58,7 +58,7 @@ strong{font-weight:600}
 <tr>
 <td>Server data</td>
 <td>RTK Query</td>
-<td>Fetching, caching and mutating localMart-BEE data</td>
+<td>Fetching, caching and mutating localMart-BE data</td>
 <td><code>src/config/apiSlice.ts</code>, <code>src/store/services/authApi.ts</code></td>
 </tr>
 <tr>
@@ -245,7 +245,7 @@ const persistConfig = {
 <p>Responses are typed envelopes (<code>success</code>, <code>message</code>, <code>data</code>). The sign-in reply carries <code>id</code>, <code>name</code>, <code>email</code>, <code>role</code>, <code>profileStatus</code>, <code>canOperate</code>, <code>token</code> (and <code>isNew</code> for phone sign-in).</p>
 <p><strong><code>onQueryStarted</code>.</strong> Each sign-in mutation runs code when the request starts and awaits <code>queryFulfilled</code>. On success it dispatches <code>setCredentials({ token, farmer })</code>, so the component calling <code>login(...)</code> does not have to. <code>getMe</code> dispatches <code>updateFarmer</code> with the full profile. Failures are caught and logged; the error still reaches the calling component through the hook&#39;s <code>error</code> / <code>.unwrap()</code>.</p>
 <p><strong>Tags.</strong> <code>getMe</code> <code>providesTags: [&quot;auth&quot;]</code>. A future mutation that changes the profile would <code>invalidatesTags: [&quot;auth&quot;]</code> and <code>getMe</code> would refetch.</p>
-<p><strong>There is no logout endpoint</strong> on localMart-BEE&#39;s farmer routes. Signing out is client-side: <code>dispatch(signedOut())</code>, which also should clear the API cache (<code>apiSlice.util.resetApiState()</code>). That reset is not wired in farmerWebApp yet; <code>localMart-Admin</code> does it with a listener middleware.</p>
+<p><strong>There is no logout endpoint</strong> on localMart-BE&#39;s farmer routes. Signing out is client-side: <code>dispatch(signedOut())</code>, which also should clear the API cache (<code>apiSlice.util.resetApiState()</code>). That reset is not wired in farmerWebApp yet; <code>localMart-Admin</code> does it with a listener middleware.</p>
 <h3>End-to-end flow (once components use it)</h3>
 <ol>
 <li>The login form calls <code>const [login] = useLoginMutation()</code> and <code>await login({ email, password }).unwrap()</code>.</li>

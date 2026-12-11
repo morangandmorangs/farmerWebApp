@@ -10,7 +10,7 @@ Covers `react-redux`, `redux-persist`, RTK Query (`createApi` / `injectEndpoints
 | React bindings | `react-redux` | Gives components access to the store (`<Provider>`, later `useSelector` / `useDispatch`) | `src/main.tsx` |
 | Persistence | `redux-persist` | Saves part of the store and restores it on reload | `src/store/store.ts`, `src/main.tsx` |
 | Storage engine | `redux-persist-indexeddb-storage` | Makes IndexedDB the place persisted state is written | `src/store/store.ts` |
-| Server data | RTK Query | Fetching, caching and mutating localMart-BEE data | `src/config/apiSlice.ts`, `src/store/services/authApi.ts` |
+| Server data | RTK Query | Fetching, caching and mutating localMart-BE data | `src/config/apiSlice.ts`, `src/store/services/authApi.ts` |
 | Endpoints | `injectEndpoints` | Adds endpoints to the one API from feature files | `src/store/services/authApi.ts` |
 
 ### Status at a glance
@@ -174,7 +174,7 @@ Responses are typed envelopes (`success`, `message`, `data`). The sign-in reply 
 
 **Tags.** `getMe` `providesTags: ["auth"]`. A future mutation that changes the profile would `invalidatesTags: ["auth"]` and `getMe` would refetch.
 
-**There is no logout endpoint** on localMart-BEE's farmer routes. Signing out is client-side: `dispatch(signedOut())`, which also should clear the API cache (`apiSlice.util.resetApiState()`). That reset is not wired in farmerWebApp yet; `localMart-Admin` does it with a listener middleware.
+**There is no logout endpoint** on localMart-BE's farmer routes. Signing out is client-side: `dispatch(signedOut())`, which also should clear the API cache (`apiSlice.util.resetApiState()`). That reset is not wired in farmerWebApp yet; `localMart-Admin` does it with a listener middleware.
 
 ### End-to-end flow (once components use it)
 
