@@ -16,7 +16,7 @@ export const API_CONFIG = {
 export interface ApiFailure {
   status: FetchBaseQueryError["status"];
   message: string;
-  /** localMart-BEE's error code, e.g. VALIDATION_FAILED, TOKEN_EXPIRED. */
+  /** localMart-BE's error code, e.g. VALIDATION_FAILED, TOKEN_EXPIRED. */
   code?: string;
 }
 
@@ -37,7 +37,7 @@ const rawBaseQuery = fetchBaseQuery({
 });
 
 /**
- * Calls localMart-BEE and turns its error envelope
+ * Calls localMart-BE and turns its error envelope
  * (`{ success: false, message, code }`) into an ApiFailure. A 401 while
  * signed in means the token expired or the account was disabled, so the
  * farmer is signed out.
@@ -58,7 +58,7 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiFailure> = a
       status,
       message:
         field(body, "message") ??
-        (status === "FETCH_ERROR" ? "Can't reach localMart-BEE. Is the gateway running?" : `Request failed (${status})`),
+        (status === "FETCH_ERROR" ? "Can't reach localMart-BE. Is the gateway running?" : `Request failed (${status})`),
       ...(code ? { code } : {}),
     },
   };
