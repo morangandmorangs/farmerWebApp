@@ -66,7 +66,7 @@ export default function RemoveCropDialog({
       if (method === "password") return remove({ password });
       if (!otp) {
         setOtp(await sendOtp(phone, "remove-crop-recaptcha"));
-        toast.success("Code sent by SMS");
+        toast.success("OTP sent by SMS");
         return;
       }
       return remove({ idToken: await confirmOtp(otp, code.trim()) });
@@ -83,7 +83,7 @@ export default function RemoveCropDialog({
             {method === "password"
               ? "Enter your password to confirm."
               : method === "phone"
-                ? `We'll send a code to ${masked(phone)} to confirm.`
+                ? `We'll send an OTP to ${masked(phone)} to confirm.`
                 : "Choose your Google account again to confirm."}
           </DialogDescription>
         </DialogHeader>
@@ -103,7 +103,8 @@ export default function RemoveCropDialog({
           )}
           {method === "phone" && otp && (
             <div className="grid gap-2">
-              <Label htmlFor="remove-code">SMS code</Label>
+              <h3 className="font-semibold">SMS verification</h3>
+              <Label htmlFor="remove-code">One-time password (OTP)</Label>
               <Input
                 id="remove-code"
                 inputMode="numeric"
@@ -139,7 +140,7 @@ export default function RemoveCropDialog({
                 type="submit"
                 variant="destructive"
                 disabled={busy || (method === "password" ? password === "" : otp !== null && code.length < 6)}>
-                {busy ? "Please wait…" : method === "phone" && !otp ? "Send code" : "Remove"}
+                {busy ? "Please wait…" : method === "phone" && !otp ? "Send OTP" : "Remove"}
               </Button>
             )}
           </DialogFooter>

@@ -277,24 +277,25 @@ export default function Farm() {
         <form id="farm-form" onSubmit={submit} className="grid gap-6 p-4 sm:p-6">
           <div className="grid gap-5 sm:grid-cols-2">
             <Field id="addressLine" label="Address / Locality" required wide>
-              {field("addressLine", MapPin, { required: true, autoComplete: "street-address", placeholder: "e.g. Borpukhuri, Ward No. 3" })}
+              {field("addressLine", MapPin, { maxLength: 200, required: true, autoComplete: "street-address", placeholder: "e.g. Borpukhuri, Ward No. 3" })}
             </Field>
             <Field id="village" label="Village / Town" required>
-              {field("village", House, { required: true, placeholder: "Enter village or town" })}
+              {field("village", House, { maxLength: 80, required: true, placeholder: "Enter village or town" })}
             </Field>
             <Field id="district" label="District" required>
-              {field("district", Landmark, { required: true, list: "assam-districts", autoComplete: "off", placeholder: "Pick or type your district" })}
+              {field("district", Landmark, { maxLength: 60, required: true, list: "assam-districts", autoComplete: "off", placeholder: "Pick or type your district" })}
             </Field>
             <Field id="state" label="State" required>
-              {field("state", MapIcon, { required: true, list: "indian-states", autoComplete: "off", placeholder: "Enter state" })}
+              {field("state", MapIcon, { maxLength: 60, required: true, list: "indian-states", autoComplete: "off", placeholder: "Enter state" })}
             </Field>
             <Field id="pincode" label="Pincode">
               {field("pincode", Hash, {
                 inputMode: "numeric",
                 autoComplete: "postal-code",
                 maxLength: 6,
-                pattern: "\\d{6}",
-                title: "6 digits",
+                pattern: "[1-9]\\d{5}",
+                title: "6 digits, not starting with 0",
+                onChange: (e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }),
                 placeholder: "6-digit pincode",
               })}
             </Field>
@@ -314,7 +315,7 @@ export default function Farm() {
             <SectionTitle icon={LandPlot}>Land Details</SectionTitle>
             <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
               <Field id="landSize" label="Total Land Size" required>
-                {field("landSize", Ruler, { type: "number", inputMode: "decimal", min: 0, step: "any", required: true, placeholder: "e.g. 2.5" })}
+                {field("landSize", Ruler, { type: "number", inputMode: "decimal", min: 0.01, max: 100000, step: "any", required: true, placeholder: "e.g. 2.5" })}
               </Field>
               <Field id="landUnit" label="Unit" required>
                 <div className="relative">

@@ -92,11 +92,11 @@ export default function Crops() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="variety">Variety (optional)</Label>
-              <Input id="variety" value={form.variety} onChange={(e) => setForm({ ...form, variety: e.target.value })} />
+              <Input id="variety" maxLength={60} value={form.variety} onChange={(e) => setForm({ ...form, variety: e.target.value })} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="area">Land under this crop (optional)</Label>
-              <Input id="area" type="number" min={0} step="any" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} />
+              <Input id="area" type="number" min={0.01} max={100000} step="any" value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} />
             </div>
             <div className="sm:col-span-2">
               <Button type="submit" disabled={adding.busy}>{adding.busy ? "Adding…" : "Add crop"}</Button>

@@ -35,10 +35,18 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/lib/auth";
 import { confirmOtp, googleIdToken, sendOtp } from "@/lib/firebase";
 import { useAction } from "@/lib/use-action";
+import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
 type Mode = "email" | "phone" | "register";
 const PHONE = /^[6-9]\d{9}$/;
+
+/** How long after a code is sent before another can be asked for. */
+const RESEND_AFTER_MS = 30_000;
+
+/** 27 → "0:27". */
+const formatWait = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 const TABS: { mode: Mode; label: string; icon: LucideIcon }[] = [
   { mode: "email", label: "Email", icon: Mail },
@@ -53,7 +61,7 @@ const HEADINGS: Record<Mode, { title: string; text: string }> = {
   },
   phone: {
     title: "Sign in with your phone",
-    text: "We'll text a 6-digit code to your mobile number.",
+    text: "We'll send a 6-digit one-time password (OTP) to your mobile number.",
   },
   register: {
     title: "Create your Farmer Account",
@@ -105,6 +113,10 @@ export default function Login() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [otp, setOtp] = useState<ConfirmationResult | null>(null);
+  // When the last code went out, so "Resend OTP" waits a while (Firebase also limits how often it texts).
+  const [sentAt, setSentAt] = useState(0);
+  const now = useNow(1000);
+  const resendIn = Math.max(0, Math.ceil((sentAt + RESEND_AFTER_MS - now) / 1000));
 
   if (auth.farmer) return <Navigate to='/' replace />;
 
@@ -131,7 +143,8 @@ export default function Login() {
         if (!PHONE.test(phone))
           throw new Error("Enter a valid 10-digit mobile number");
         setOtp(await sendOtp(phone, "recaptcha"));
-        toast.success("Code sent by SMS");
+        setSentAt(Date.now());
+        toast.success("OTP sent by SMS");
         return;
       }
       return auth.signInWithPhone(
@@ -140,6 +153,14 @@ export default function Login() {
       );
     });
   };
+
+  const resend = () =>
+    void run(async () => {
+      setOtp(await sendOtp(phone, "recaptcha"));
+      setCode("");
+      setSentAt(Date.now());
+      toast.success("New OTP sent by SMS. Use the latest one.");
+    });
 
   const choose = (m: Mode) => {
     setMode(m);
@@ -153,7 +174,7 @@ export default function Login() {
         ? "Create Account"
         : otp
           ? "Verify and Sign In"
-          : "Send Code";
+          : "Send OTP";
 
   return (
     <div className='farmer-login relative isolate flex min-h-svh flex-col overflow-hidden bg-background text-foreground'>
@@ -229,9 +250,13 @@ export default function Login() {
           <section className='relative z-10 m-3 flex flex-col rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xl backdrop-blur-xl sm:m-6 sm:p-8 lg:my-8 lg:mr-8 lg:ml-0'>
             <header className='grid gap-2'>
               <h2 className='text-2xl font-bold tracking-tight sm:text-[1.7rem]'>
-                {HEADINGS[mode].title}
+                {mode === "phone" && otp ? "SMS verification" : HEADINGS[mode].title}
               </h2>
-              <p className='text-muted-foreground'>{HEADINGS[mode].text}</p>
+              <p className='text-muted-foreground'>
+                {mode === "phone" && otp
+                  ? `Enter the 6-digit OTP sent to +91 ${phone}.`
+                  : HEADINGS[mode].text}
+              </p>
             </header>
 
             <div
@@ -366,18 +391,31 @@ export default function Login() {
                 </Field>
               )}
               {mode === "phone" && otp && (
-                <Field id='code' label='SMS Code' icon={KeyRound} required>
+                <Field id='code' label='One-Time Password (OTP)' icon={KeyRound} required>
                   <Input
                     id='code'
                     inputMode='numeric'
                     autoComplete='one-time-code'
                     maxLength={6}
                     required
-                    placeholder='6-digit code'
+                    placeholder='6-digit OTP'
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
                     className='h-11 rounded-xl px-4'
                   />
+                  <Button
+                    type='button'
+                    variant='link'
+                    disabled={busy || resendIn > 0}
+                    onClick={resend}
+                    className='h-auto justify-self-start p-0'
+                  >
+                    {resendIn > 0
+                      ? `Resend OTP in ${formatWait(resendIn)}`
+                      : "Resend OTP"}
+                  </Button>
                 </Field>
               )}
               <Button
